@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ar.edu.um.prog2.quiroga.turnosapp.data.local.SettingsSessionStore
 import ar.edu.um.prog2.quiroga.turnosapp.data.remote.ApiConfig
@@ -35,13 +34,12 @@ fun App() {
     // pantallas: arranca con la guardada por "Recordarme" y vuelve a null al cerrar sesión.
     val authRepository = remember { KtorAuthRepository(AuthApi(HttpClientFactory.create()), SettingsSessionStore()) }
     val sessionViewModel = viewModel { SessionViewModel(authRepository) }
-    val session by sessionViewModel.session.collectAsStateWithLifecycle()
     val authScreen = remember { AuthScreen() }
     val mainScreen = remember { MainScreen() }
 
     AppTheme(darkTheme = darkTheme) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            val currentSession = session
+            val currentSession = sessionViewModel.session
             if (currentSession == null) {
                 authScreen.Content(authRepository = authRepository, onLoggedIn = sessionViewModel::onLoggedIn)
             } else {

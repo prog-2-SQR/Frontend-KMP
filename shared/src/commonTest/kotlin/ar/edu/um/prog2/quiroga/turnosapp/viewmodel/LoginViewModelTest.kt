@@ -36,11 +36,11 @@ class LoginViewModelTest {
 
     @Test
     fun cannotSubmitUntilUsernameAndPasswordAreFilled() {
-        assertFalse(viewModel.uiState.value.canSubmit)
+        assertFalse(viewModel.uiState.canSubmit)
         viewModel.onUsernameChange("juan")
-        assertFalse(viewModel.uiState.value.canSubmit)
+        assertFalse(viewModel.uiState.canSubmit)
         viewModel.onPasswordChange("una-clave")
-        assertTrue(viewModel.uiState.value.canSubmit)
+        assertTrue(viewModel.uiState.canSubmit)
     }
 
     @Test
@@ -59,8 +59,8 @@ class LoginViewModelTest {
         viewModel.login()
 
         assertEquals(Triple("juan", "una-clave", true), repository.lastLogin)
-        assertEquals("juan", viewModel.uiState.value.session?.login)
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals("juan", viewModel.uiState.session?.login)
+        assertFalse(viewModel.uiState.isLoading)
     }
 
     @Test
@@ -71,8 +71,8 @@ class LoginViewModelTest {
 
         viewModel.login()
 
-        assertEquals("Usuario o contraseña incorrectos", viewModel.uiState.value.errorMessage)
-        assertNull(viewModel.uiState.value.session)
+        assertEquals("Usuario o contraseña incorrectos", viewModel.uiState.errorMessage)
+        assertNull(viewModel.uiState.session)
     }
 
     @Test
@@ -83,7 +83,7 @@ class LoginViewModelTest {
 
         viewModel.login()
 
-        assertEquals(ErrorMessages.GENERIC, viewModel.uiState.value.errorMessage)
+        assertEquals(ErrorMessages.GENERIC, viewModel.uiState.errorMessage)
     }
 
     @Test
@@ -95,11 +95,11 @@ class LoginViewModelTest {
 
         viewModel.login()
 
-        assertTrue(viewModel.uiState.value.isLoading)
-        assertFalse(viewModel.uiState.value.canSubmit)
+        assertTrue(viewModel.uiState.isLoading)
+        assertFalse(viewModel.uiState.canSubmit)
         pending.complete(Unit)
-        assertFalse(viewModel.uiState.value.isLoading)
-        assertNotNull(viewModel.uiState.value.session)
+        assertFalse(viewModel.uiState.isLoading)
+        assertNotNull(viewModel.uiState.session)
     }
 
     @Test
@@ -111,6 +111,6 @@ class LoginViewModelTest {
 
         viewModel.onPasswordChange("otra")
 
-        assertNull(viewModel.uiState.value.errorMessage)
+        assertNull(viewModel.uiState.errorMessage)
     }
 }

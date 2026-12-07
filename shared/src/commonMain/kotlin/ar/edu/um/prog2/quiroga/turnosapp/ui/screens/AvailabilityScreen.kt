@@ -29,12 +29,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.AvailableSlot
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.Reservation
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.ReservationStatus
@@ -60,7 +58,7 @@ class AvailabilityScreen {
         onOpenReservation: (Reservation, String) -> Unit,
         modifier: Modifier = Modifier,
     ) {
-        val state by viewModel.uiState.collectAsStateWithLifecycle()
+        val state = viewModel.uiState
 
         // Toda la pantalla se desplaza: el calendario y los turnos de un día con muchos horarios entran igual.
         Column(

@@ -51,7 +51,7 @@ class RegisterViewModelTest {
 
         viewModel.register()
 
-        val errors = viewModel.uiState.value.fieldErrors
+        val errors = viewModel.uiState.fieldErrors
         assertNotNull(errors.login)
         assertNotNull(errors.password)
         assertNotNull(errors.confirmation)
@@ -69,8 +69,8 @@ class RegisterViewModelTest {
             Registration(login = "juan.perez", password = "una-clave", firstName = "Juan"),
             repository.lastRegistration,
         )
-        assertTrue(viewModel.uiState.value.registered)
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertTrue(viewModel.uiState.registered)
+        assertFalse(viewModel.uiState.isLoading)
     }
 
     @Test
@@ -80,8 +80,8 @@ class RegisterViewModelTest {
 
         viewModel.register()
 
-        assertEquals("El usuario ya está en uso", viewModel.uiState.value.errorMessage)
-        assertFalse(viewModel.uiState.value.registered)
+        assertEquals("El usuario ya está en uso", viewModel.uiState.errorMessage)
+        assertFalse(viewModel.uiState.registered)
     }
 
     @Test
@@ -92,8 +92,8 @@ class RegisterViewModelTest {
 
         viewModel.onLoginChange("juan")
 
-        assertNull(viewModel.uiState.value.fieldErrors.login)
-        assertNotNull(viewModel.uiState.value.fieldErrors.password)
+        assertNull(viewModel.uiState.fieldErrors.login)
+        assertNotNull(viewModel.uiState.fieldErrors.password)
     }
 
     @Test
@@ -101,8 +101,8 @@ class RegisterViewModelTest {
         viewModel.onFirstNameChange("a".repeat(51))
         viewModel.onLastNameChange("a".repeat(51))
         viewModel.register()
-        assertNotNull(viewModel.uiState.value.fieldErrors.firstName)
-        assertNotNull(viewModel.uiState.value.fieldErrors.lastName)
+        assertNotNull(viewModel.uiState.fieldErrors.firstName)
+        assertNotNull(viewModel.uiState.fieldErrors.lastName)
 
         viewModel.onPasswordChange("una-clave")
         viewModel.onConfirmationChange("una-clave")
@@ -110,7 +110,7 @@ class RegisterViewModelTest {
         viewModel.onLastNameChange("Perez")
         viewModel.onEmailChange("juan@example.com")
 
-        val errors = viewModel.uiState.value.fieldErrors
+        val errors = viewModel.uiState.fieldErrors
         assertNull(errors.password)
         assertNull(errors.confirmation)
         assertNull(errors.firstName)

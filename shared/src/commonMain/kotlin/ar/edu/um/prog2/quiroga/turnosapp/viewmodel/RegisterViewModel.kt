@@ -1,14 +1,13 @@
 package ar.edu.um.prog2.quiroga.turnosapp.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ar.edu.um.prog2.quiroga.turnosapp.data.repository.AuthRepository
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.Registration
 import ar.edu.um.prog2.quiroga.turnosapp.domain.validation.AccountRules
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Errores por campo del formulario de registro: null = el campo está bien. */
@@ -40,41 +39,47 @@ class RegisterViewModel(
     private val authRepository: AuthRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(RegisterUiState())
-    val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
+    var uiState by mutableStateOf(RegisterUiState())
+        private set
 
     // Al escribir en un campo se borra su error: el usuario ve que lo está corrigiendo.
-    fun onLoginChange(value: String) =
-        _uiState.update { it.copy(login = value, fieldErrors = it.fieldErrors.copy(login = null), errorMessage = null) }
+    fun onLoginChange(value: String) {
+        uiState = uiState.copy(login = value, fieldErrors = uiState.fieldErrors.copy(login = null), errorMessage = null)
+    }
 
-    fun onPasswordChange(value: String) =
-        _uiState.update { it.copy(password = value, fieldErrors = it.fieldErrors.copy(password = null), errorMessage = null) }
+    fun onPasswordChange(value: String) {
+        uiState = uiState.copy(password = value, fieldErrors = uiState.fieldErrors.copy(password = null), errorMessage = null)
+    }
 
-    fun onConfirmationChange(value: String) =
-        _uiState.update { it.copy(confirmation = value, fieldErrors = it.fieldErrors.copy(confirmation = null), errorMessage = null) }
+    fun onConfirmationChange(value: String) {
+        uiState = uiState.copy(confirmation = value, fieldErrors = uiState.fieldErrors.copy(confirmation = null), errorMessage = null)
+    }
 
-    fun onFirstNameChange(value: String) =
-        _uiState.update { it.copy(firstName = value, fieldErrors = it.fieldErrors.copy(firstName = null), errorMessage = null) }
+    fun onFirstNameChange(value: String) {
+        uiState = uiState.copy(firstName = value, fieldErrors = uiState.fieldErrors.copy(firstName = null), errorMessage = null)
+    }
 
-    fun onLastNameChange(value: String) =
-        _uiState.update { it.copy(lastName = value, fieldErrors = it.fieldErrors.copy(lastName = null), errorMessage = null) }
+    fun onLastNameChange(value: String) {
+        uiState = uiState.copy(lastName = value, fieldErrors = uiState.fieldErrors.copy(lastName = null), errorMessage = null)
+    }
 
-    fun onEmailChange(value: String) =
-        _uiState.update { it.copy(email = value, fieldErrors = it.fieldErrors.copy(email = null), errorMessage = null) }
+    fun onEmailChange(value: String) {
+        uiState = uiState.copy(email = value, fieldErrors = uiState.fieldErrors.copy(email = null), errorMessage = null)
+    }
 
     fun register() {
-        val state = _uiState.value
+        val state = uiState
         if (state.isLoading) return
         val errors = validate(state)
         if (errors.hasErrors) {
-            _uiState.update { it.copy(fieldErrors = errors) }
+            uiState = state.copy(fieldErrors = errors)
             return
         }
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        uiState = state.copy(isLoading = true, errorMessage = null)
         viewModelScope.launch {
             authRepository.register(toRegistration(state))
-                .onSuccess { _uiState.update { it.copy(isLoading = false, registered = true) } }
-                .onFailure { error -> _uiState.update { it.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) } }
+                .onSuccess { uiState = uiState.copy(isLoading = false, registered = true) }
+                .onFailure { error -> uiState = uiState.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) }
         }
     }
 

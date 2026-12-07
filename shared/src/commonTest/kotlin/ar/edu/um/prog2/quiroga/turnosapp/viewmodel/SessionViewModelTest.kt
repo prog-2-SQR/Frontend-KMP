@@ -14,12 +14,12 @@ class SessionViewModelTest {
     fun startsWithTheSavedSession() {
         repository.savedSession = juan
 
-        assertEquals(juan, SessionViewModel(repository).session.value)
+        assertEquals(juan, SessionViewModel(repository).session)
     }
 
     @Test
     fun withoutASavedSessionItAsksForTheLogin() {
-        assertNull(SessionViewModel(repository).session.value)
+        assertNull(SessionViewModel(repository).session)
     }
 
     @Test
@@ -27,10 +27,10 @@ class SessionViewModelTest {
         val viewModel = SessionViewModel(repository)
 
         viewModel.onLoggedIn(juan)
-        assertEquals(juan, viewModel.session.value)
+        assertEquals(juan, viewModel.session)
 
         viewModel.logout()
-        assertNull(viewModel.session.value)
+        assertNull(viewModel.session)
         assertEquals(1, repository.logoutCalls)
     }
 }

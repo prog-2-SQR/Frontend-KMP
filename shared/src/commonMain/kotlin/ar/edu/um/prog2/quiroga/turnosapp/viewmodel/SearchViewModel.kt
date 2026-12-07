@@ -1,5 +1,8 @@
 package ar.edu.um.prog2.quiroga.turnosapp.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ar.edu.um.prog2.quiroga.turnosapp.data.repository.ProfessionalRepository
@@ -9,10 +12,6 @@ import ar.edu.um.prog2.quiroga.turnosapp.domain.model.ProfessionalFilters
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.ProfessionalPage
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.Weekday
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Todo lo que muestra la pantalla de búsqueda. La pantalla solo lo dibuja. */
@@ -38,8 +37,8 @@ class SearchViewModel(
     private val repository: ProfessionalRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SearchUiState())
-    val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
+    var uiState by mutableStateOf(SearchUiState())
+        private set
 
     // La búsqueda en curso: si llega otra antes de que termine, se cancela para no mostrar resultados viejos.
     private var searchJob: Job? = null
@@ -60,17 +59,18 @@ class SearchViewModel(
     fun search() = load(page = 0)
 
     fun nextPage() {
-        val result = _uiState.value.result
+        val result = uiState.result
         if (result.hasNext) load(result.page + 1)
     }
 
     fun previousPage() {
-        val result = _uiState.value.result
+        val result = uiState.result
         if (result.hasPrevious) load(result.page - 1)
     }
 
-    private fun updateFilters(change: (ProfessionalFilters) -> ProfessionalFilters) =
-        _uiState.update { it.copy(filters = change(it.filters)) }
+    private fun updateFilters(change: (ProfessionalFilters) -> ProfessionalFilters) {
+        uiState = uiState.copy(filters = change(uiState.filters))
+    }
 
     private fun updateFiltersAndSearch(change: (ProfessionalFilters) -> ProfessionalFilters) {
         updateFilters(change)
@@ -78,20 +78,20 @@ class SearchViewModel(
     }
 
     private fun load(page: Int) {
-        val filters = _uiState.value.filters
+        val filters = uiState.filters
         searchJob?.cancel()
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        uiState = uiState.copy(isLoading = true, errorMessage = null)
         searchJob = viewModelScope.launch {
             repository.search(filters, page)
-                .onSuccess { result -> _uiState.update { it.copy(isLoading = false, hasSearched = true, result = result) } }
-                .onFailure { error -> _uiState.update { it.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) } }
+                .onSuccess { result -> uiState = uiState.copy(isLoading = false, hasSearched = true, result = result) }
+                .onFailure { error -> uiState = uiState.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) }
         }
     }
 
     // Si las categorías no cargan, la búsqueda funciona igual, sin ese filtro.
     private fun loadCategories() {
         viewModelScope.launch {
-            repository.categories().onSuccess { categories -> _uiState.update { it.copy(categories = categories) } }
+            repository.categories().onSuccess { categories -> uiState = uiState.copy(categories = categories) }
         }
     }
 }

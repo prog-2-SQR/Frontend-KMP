@@ -11,12 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.AuthSession
 import ar.edu.um.prog2.quiroga.turnosapp.ui.components.FormField
 import ar.edu.um.prog2.quiroga.turnosapp.ui.components.SubmitButton
@@ -32,7 +30,7 @@ class LoginScreen {
         onGoToRegister: () -> Unit,
         modifier: Modifier = Modifier,
     ) {
-        val state by viewModel.uiState.collectAsStateWithLifecycle()
+        val state = viewModel.uiState
         val formField = remember { FormField() }
         val submitButton = remember { SubmitButton() }
 

@@ -1,5 +1,8 @@
 package ar.edu.um.prog2.quiroga.turnosapp.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ar.edu.um.prog2.quiroga.turnosapp.data.repository.AppointmentException
@@ -8,10 +11,6 @@ import ar.edu.um.prog2.quiroga.turnosapp.domain.model.AvailableSlot
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.NewReservation
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.Reservation
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -71,7 +70,7 @@ class AvailabilityViewModel(
     today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
+    var uiState by mutableStateOf(
         AvailabilityUiState(
             professionalName = professionalName,
             firstDate = today,
@@ -79,7 +78,7 @@ class AvailabilityViewModel(
             selectedDate = today,
         ),
     )
-    val uiState: StateFlow<AvailabilityUiState> = _uiState.asStateFlow()
+        private set
 
     // La carga en curso: si el usuario cambia de día antes de que termine, se cancela para no mostrar turnos de otro día.
     private var loadJob: Job? = null
@@ -90,15 +89,17 @@ class AvailabilityViewModel(
 
     // Un día fuera del rango (pasado o demasiado lejos) o el mismo que ya está elegido no hace nada.
     fun onDateSelected(date: LocalDate) {
-        val state = _uiState.value
+        val state = uiState
         if (!state.isSelectable(date) || date == state.selectedDate) return
-        _uiState.update { it.copy(selectedDate = date) }
+        uiState = state.copy(selectedDate = date)
         loadSlots()
     }
 
     fun retry() = loadSlots()
 
-    fun onSlotSelected(slot: AvailableSlot) = _uiState.update { it.copy(confirmation = ConfirmationState(slot)) }
+    fun onSlotSelected(slot: AvailableSlot) {
+        uiState = uiState.copy(confirmation = ConfirmationState(slot))
+    }
 
     fun onPatientFirstNameChange(value: String) = updateConfirmation { it.copy(patientFirstName = value) }
 
@@ -106,19 +107,19 @@ class AvailabilityViewModel(
 
     // Si la reserva falló (por ejemplo, el turno se ocupó mientras tanto), al cerrar se vuelven a cargar los turnos.
     fun onConfirmationDismissed() {
-        val failed = _uiState.value.confirmation?.errorMessage != null
-        _uiState.update { it.copy(confirmation = null) }
+        val failed = uiState.confirmation?.errorMessage != null
+        uiState = uiState.copy(confirmation = null)
         if (failed) loadSlots()
     }
 
     fun confirmReservation() {
-        val state = _uiState.value
+        val state = uiState
         val confirmation = state.confirmation ?: return
         if (!confirmation.canConfirm) return
         updateConfirmation { it.copy(isReserving = true, errorMessage = null) }
         viewModelScope.launch {
             repository.reserve(newReservation(state.selectedDate, confirmation))
-                .onSuccess { reservation -> _uiState.update { it.copy(confirmation = null, reservation = reservation) } }
+                .onSuccess { reservation -> uiState = uiState.copy(confirmation = null, reservation = reservation) }
                 .onFailure(::showReservationError)
         }
     }
@@ -142,17 +143,18 @@ class AvailabilityViewModel(
         }
     }
 
-    private fun updateConfirmation(change: (ConfirmationState) -> ConfirmationState) =
-        _uiState.update { state -> state.copy(confirmation = state.confirmation?.let(change)) }
+    private fun updateConfirmation(change: (ConfirmationState) -> ConfirmationState) {
+        uiState = uiState.copy(confirmation = uiState.confirmation?.let(change))
+    }
 
     private fun loadSlots() {
-        val date = _uiState.value.selectedDate
+        val date = uiState.selectedDate
         loadJob?.cancel()
-        _uiState.update { it.copy(isLoading = true, errorMessage = null, slots = emptyList()) }
+        uiState = uiState.copy(isLoading = true, errorMessage = null, slots = emptyList())
         loadJob = viewModelScope.launch {
             repository.availability(professionalId, date)
-                .onSuccess { slots -> _uiState.update { it.copy(isLoading = false, slots = slots) } }
-                .onFailure { error -> _uiState.update { it.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) } }
+                .onSuccess { slots -> uiState = uiState.copy(isLoading = false, slots = slots) }
+                .onFailure { error -> uiState = uiState.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) }
         }
     }
 

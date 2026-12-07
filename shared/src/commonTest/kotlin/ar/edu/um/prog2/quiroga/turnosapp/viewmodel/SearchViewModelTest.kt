@@ -37,7 +37,7 @@ class SearchViewModelTest {
     fun startsWithTheCategoriesAndTheFirstPageOfEnabledProfessionals() {
         val viewModel = SearchViewModel(repository)
 
-        val state = viewModel.uiState.value
+        val state = viewModel.uiState
         assertEquals(listOf(ProfessionalFilters() to 0), repository.searches)
         assertTrue(state.filters.onlyEnabled)
         assertEquals("Ana Torres", state.professionals.single().fullName)
@@ -77,16 +77,16 @@ class SearchViewModelTest {
         val viewModel = SearchViewModel(repository)
 
         viewModel.previousPage()
-        assertEquals(0, viewModel.uiState.value.result.page)
+        assertEquals(0, viewModel.uiState.result.page)
 
         viewModel.nextPage()
         viewModel.nextPage()
-        assertEquals(2, viewModel.uiState.value.result.page)
+        assertEquals(2, viewModel.uiState.result.page)
         viewModel.nextPage()
-        assertEquals(2, viewModel.uiState.value.result.page)
+        assertEquals(2, viewModel.uiState.result.page)
 
         viewModel.previousPage()
-        assertEquals(1, viewModel.uiState.value.result.page)
+        assertEquals(1, viewModel.uiState.result.page)
         assertEquals(listOf(0, 1, 2, 1), repository.searches.map { it.second })
     }
 
@@ -96,21 +96,21 @@ class SearchViewModelTest {
         repository.gate = gate
         val viewModel = SearchViewModel(repository)
 
-        assertTrue(viewModel.uiState.value.isLoading)
+        assertTrue(viewModel.uiState.isLoading)
         gate.complete(Unit)
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertFalse(viewModel.uiState.isLoading)
     }
 
     @Test
     fun errorIsShownAndClearedByTheNextSearch() {
         repository.searchResult = Result.failure(CatalogException("No se pudo conectar con el catálogo. Probá de nuevo."))
         val viewModel = SearchViewModel(repository)
-        assertEquals("No se pudo conectar con el catálogo. Probá de nuevo.", viewModel.uiState.value.errorMessage)
-        assertFalse(viewModel.uiState.value.showsNoResults)
+        assertEquals("No se pudo conectar con el catálogo. Probá de nuevo.", viewModel.uiState.errorMessage)
+        assertFalse(viewModel.uiState.showsNoResults)
 
         repository.searchResult = Result.success(FakeProfessionalRepository.page(0, totalPages = 1))
         viewModel.search()
-        assertNull(viewModel.uiState.value.errorMessage)
+        assertNull(viewModel.uiState.errorMessage)
     }
 
     @Test
@@ -119,7 +119,7 @@ class SearchViewModelTest {
 
         val viewModel = SearchViewModel(repository)
 
-        assertTrue(viewModel.uiState.value.showsNoResults)
+        assertTrue(viewModel.uiState.showsNoResults)
     }
 
     @Test
@@ -128,9 +128,9 @@ class SearchViewModelTest {
 
         val viewModel = SearchViewModel(repository)
 
-        assertTrue(viewModel.uiState.value.categories.isEmpty())
-        assertNull(viewModel.uiState.value.errorMessage)
-        assertNull(viewModel.uiState.value.categoryName(101))
-        assertEquals(1, viewModel.uiState.value.professionals.size)
+        assertTrue(viewModel.uiState.categories.isEmpty())
+        assertNull(viewModel.uiState.errorMessage)
+        assertNull(viewModel.uiState.categoryName(101))
+        assertEquals(1, viewModel.uiState.professionals.size)
     }
 }

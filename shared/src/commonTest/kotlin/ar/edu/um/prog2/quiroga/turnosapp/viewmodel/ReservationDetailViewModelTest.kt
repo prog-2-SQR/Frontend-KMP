@@ -49,12 +49,12 @@ class ReservationDetailViewModelTest {
             Result.success(reservation(ReservationStatus.CONFIRMED)),
         )
         val viewModel = viewModel()
-        assertFalse(viewModel.uiState.value.asksForPhone)
+        assertFalse(viewModel.uiState.asksForPhone)
 
         afterOnePoll()
-        assertTrue(viewModel.uiState.value.asksForPhone)
+        assertTrue(viewModel.uiState.asksForPhone)
         afterOnePoll()
-        assertEquals(ReservationStatus.CONFIRMED, viewModel.uiState.value.reservation?.status)
+        assertEquals(ReservationStatus.CONFIRMED, viewModel.uiState.reservation?.status)
 
         afterOnePoll()
         afterOnePoll()
@@ -68,7 +68,7 @@ class ReservationDetailViewModelTest {
 
         afterOnePoll()
 
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertFalse(viewModel.uiState.isLoading)
         assertEquals(1, repository.reservationRequests.size)
     }
 
@@ -79,12 +79,12 @@ class ReservationDetailViewModelTest {
             Result.success(reservation(ReservationStatus.CONFIRMED)),
         )
         val viewModel = viewModel()
-        assertEquals("El sistema de turnos no responde.", viewModel.uiState.value.errorMessage)
+        assertEquals("El sistema de turnos no responde.", viewModel.uiState.errorMessage)
 
         afterOnePoll()
 
-        assertNull(viewModel.uiState.value.errorMessage)
-        assertEquals(ReservationStatus.CONFIRMED, viewModel.uiState.value.reservation?.status)
+        assertNull(viewModel.uiState.errorMessage)
+        assertEquals(ReservationStatus.CONFIRMED, viewModel.uiState.reservation?.status)
     }
 
     @Test
@@ -95,7 +95,7 @@ class ReservationDetailViewModelTest {
         viewModel.onPhoneChange("123")
         viewModel.submitPhone()
 
-        assertEquals(PhoneRules.INVALID_PHONE, viewModel.uiState.value.phoneError)
+        assertEquals(PhoneRules.INVALID_PHONE, viewModel.uiState.phoneError)
         assertTrue(repository.submittedPhones.isEmpty())
     }
 
@@ -113,10 +113,10 @@ class ReservationDetailViewModelTest {
         viewModel.submitPhone()
 
         assertEquals(listOf("proceso-1" to "+54 9 261 555-1234"), repository.submittedPhones)
-        assertEquals("", viewModel.uiState.value.phone)
-        assertFalse(viewModel.uiState.value.asksForPhone)
+        assertEquals("", viewModel.uiState.phone)
+        assertFalse(viewModel.uiState.asksForPhone)
         afterOnePoll()
-        assertEquals(ReservationStatus.CONFIRMED, viewModel.uiState.value.reservation?.status)
+        assertEquals(ReservationStatus.CONFIRMED, viewModel.uiState.reservation?.status)
     }
 
     @Test
@@ -128,8 +128,8 @@ class ReservationDetailViewModelTest {
         viewModel.onPhoneChange("+5492615551234")
         viewModel.submitPhone()
 
-        assertEquals("La reserva ya no está esperando un teléfono.", viewModel.uiState.value.phoneError)
-        assertFalse(viewModel.uiState.value.isSubmittingPhone)
+        assertEquals("La reserva ya no está esperando un teléfono.", viewModel.uiState.phoneError)
+        assertFalse(viewModel.uiState.isSubmittingPhone)
     }
 
     @Test
@@ -140,7 +140,7 @@ class ReservationDetailViewModelTest {
         viewModel.onPhoneChange("+5492615551234")
         viewModel.submitPhone()
 
-        assertFalse(viewModel.uiState.value.canSubmitPhone)
+        assertFalse(viewModel.uiState.canSubmitPhone)
         assertTrue(repository.submittedPhones.isEmpty())
     }
 
@@ -148,15 +148,15 @@ class ReservationDetailViewModelTest {
     fun aConfirmedReservationIsCancelledAfterConfirmingIt() {
         repository.reservationResults = mutableListOf(Result.success(reservation(ReservationStatus.CONFIRMED)))
         val viewModel = viewModel()
-        assertTrue(viewModel.uiState.value.canCancel)
+        assertTrue(viewModel.uiState.canCancel)
 
         viewModel.onCancelRequested()
-        assertTrue(viewModel.uiState.value.isConfirmingCancel)
+        assertTrue(viewModel.uiState.isConfirmingCancel)
         assertTrue(repository.cancelled.isEmpty(), "pedir que confirme todavía no cancela")
         viewModel.confirmCancel()
 
         assertEquals(listOf("proceso-1"), repository.cancelled)
-        val state = viewModel.uiState.value
+        val state = viewModel.uiState
         assertEquals(ReservationStatus.CANCELLED, state.reservation?.status)
         assertFalse(state.isConfirmingCancel)
         assertFalse(state.canCancel)
@@ -171,7 +171,7 @@ class ReservationDetailViewModelTest {
         viewModel.onCancelRequested()
         viewModel.confirmCancel()
 
-        val state = viewModel.uiState.value
+        val state = viewModel.uiState
         assertEquals("El sistema de turnos no responde. Probá en un rato.", state.cancelError)
         assertEquals(ReservationStatus.CONFIRMED, state.reservation?.status)
         assertTrue(state.isConfirmingCancel, "el diálogo sigue abierto para reintentar o volver")
@@ -187,7 +187,7 @@ class ReservationDetailViewModelTest {
         viewModel.onCancelDismissed()
         viewModel.confirmCancel()
 
-        assertFalse(viewModel.uiState.value.isConfirmingCancel)
+        assertFalse(viewModel.uiState.isConfirmingCancel)
         assertTrue(repository.cancelled.isEmpty())
     }
 
@@ -199,8 +199,8 @@ class ReservationDetailViewModelTest {
         viewModel.onCancelRequested()
         viewModel.confirmCancel()
 
-        assertFalse(viewModel.uiState.value.canCancel)
-        assertFalse(viewModel.uiState.value.isConfirmingCancel)
+        assertFalse(viewModel.uiState.canCancel)
+        assertFalse(viewModel.uiState.isConfirmingCancel)
         assertTrue(repository.cancelled.isEmpty())
     }
 }
