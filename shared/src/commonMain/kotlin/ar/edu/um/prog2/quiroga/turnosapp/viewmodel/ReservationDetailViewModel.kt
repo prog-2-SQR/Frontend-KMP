@@ -1,5 +1,8 @@
 package ar.edu.um.prog2.quiroga.turnosapp.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ar.edu.um.prog2.quiroga.turnosapp.data.repository.AppointmentRepository
@@ -7,10 +10,6 @@ import ar.edu.um.prog2.quiroga.turnosapp.domain.model.Reservation
 import ar.edu.um.prog2.quiroga.turnosapp.domain.validation.PhoneRules
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Todo lo que muestra el detalle de una reserva. La pantalla solo lo dibuja. */
@@ -45,8 +44,8 @@ class ReservationDetailViewModel(
     private val pollIntervalMillis: Long = POLL_INTERVAL_MILLIS,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ReservationDetailUiState(professionalName))
-    val uiState: StateFlow<ReservationDetailUiState> = _uiState.asStateFlow()
+    var uiState by mutableStateOf(ReservationDetailUiState(professionalName))
+        private set
 
     // Una sola consulta periódica a la vez: se corta mientras se manda el teléfono y se reinicia después.
     private var followJob: Job? = null
@@ -55,42 +54,48 @@ class ReservationDetailViewModel(
         follow()
     }
 
-    fun onPhoneChange(value: String) = _uiState.update { it.copy(phone = value, phoneError = null) }
+    fun onPhoneChange(value: String) {
+        uiState = uiState.copy(phone = value, phoneError = null)
+    }
 
     fun submitPhone() {
-        val state = _uiState.value
+        val state = uiState
         if (!state.canSubmitPhone) return
         val error = PhoneRules.phoneError(state.phone)
         if (error != null) {
-            _uiState.update { it.copy(phoneError = error) }
+            uiState = state.copy(phoneError = error)
             return
         }
         followJob?.cancel()
-        _uiState.update { it.copy(isSubmittingPhone = true, phoneError = null) }
+        uiState = state.copy(isSubmittingPhone = true, phoneError = null)
         viewModelScope.launch {
             repository.submitPhone(reservationId, state.phone)
-                .onSuccess { reservation -> _uiState.update { it.copy(isSubmittingPhone = false, reservation = reservation, phone = "") } }
-                .onFailure { error -> _uiState.update { it.copy(isSubmittingPhone = false, phoneError = ErrorMessages.of(error)) } }
+                .onSuccess { reservation -> uiState = uiState.copy(isSubmittingPhone = false, reservation = reservation, phone = "") }
+                .onFailure { error -> uiState = uiState.copy(isSubmittingPhone = false, phoneError = ErrorMessages.of(error)) }
             // Después de mandarlo, se sigue consultando hasta el resultado.
             follow()
         }
     }
 
-    fun onCancelRequested() = _uiState.update { if (it.canCancel) it.copy(isConfirmingCancel = true, cancelError = null) else it }
+    fun onCancelRequested() {
+        if (uiState.canCancel) uiState = uiState.copy(isConfirmingCancel = true, cancelError = null)
+    }
 
-    fun onCancelDismissed() = _uiState.update { if (it.isCancelling) it else it.copy(isConfirmingCancel = false) }
+    fun onCancelDismissed() {
+        if (!uiState.isCancelling) uiState = uiState.copy(isConfirmingCancel = false)
+    }
 
     // Turnos la cancela primero en la cátedra: si la cátedra no responde, el turno sigue confirmado y se muestra el error.
     fun confirmCancel() {
-        val state = _uiState.value
+        val state = uiState
         if (!state.isConfirmingCancel || !state.canCancel) return
-        _uiState.update { it.copy(isCancelling = true, cancelError = null) }
+        uiState = state.copy(isCancelling = true, cancelError = null)
         viewModelScope.launch {
             repository.cancel(reservationId)
                 .onSuccess { reservation ->
-                    _uiState.update { it.copy(isCancelling = false, isConfirmingCancel = false, reservation = reservation) }
+                    uiState = uiState.copy(isCancelling = false, isConfirmingCancel = false, reservation = reservation)
                 }
-                .onFailure { error -> _uiState.update { it.copy(isCancelling = false, cancelError = ErrorMessages.of(error)) } }
+                .onFailure { error -> uiState = uiState.copy(isCancelling = false, cancelError = ErrorMessages.of(error)) }
         }
     }
 
@@ -101,7 +106,7 @@ class ReservationDetailViewModel(
         followJob = viewModelScope.launch {
             while (true) {
                 refresh()
-                if (_uiState.value.reservation?.isPending == false) return@launch
+                if (uiState.reservation?.isPending == false) return@launch
                 delay(pollIntervalMillis)
             }
         }
@@ -109,8 +114,8 @@ class ReservationDetailViewModel(
 
     private suspend fun refresh() {
         repository.reservation(reservationId)
-            .onSuccess { reservation -> _uiState.update { it.copy(isLoading = false, errorMessage = null, reservation = reservation) } }
-            .onFailure { error -> _uiState.update { it.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) } }
+            .onSuccess { reservation -> uiState = uiState.copy(isLoading = false, errorMessage = null, reservation = reservation) }
+            .onFailure { error -> uiState = uiState.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) }
     }
 
     companion object {

@@ -17,6 +17,7 @@ Las tareas del [PLAN](PLAN.md), una issue por tarea y un PR por issue, mergeado 
 - ✅ #15 Mis reservas, teléfono y estado de la reserva (PR #16)
 - ✅ #17 Cancelar un turno, cerrar sesión y recordar la sesión (PR #18)
 - ✂️ Estado de la reserva por SSE: recortado. La app consulta cada 3 s.
+- ✅ #21 Alinear la app con los ejemplos de clase: estado con `mutableStateOf`, `App` y `AppTheme` como clases, modo oscuro con `rememberSaveable` y Ktor con CIO (PR #22)
 
 ## M9 · Documentación y evidencias
 

@@ -43,7 +43,7 @@ class AvailabilityViewModelTest {
 
     @Test
     fun startsWithTodayAndItsFreeSlots() {
-        val state = viewModel().uiState.value
+        val state = viewModel().uiState
 
         assertEquals(listOf(201L to today), repository.availabilityRequests)
         assertEquals(today, state.selectedDate)
@@ -60,7 +60,7 @@ class AvailabilityViewModelTest {
         viewModel.onDateSelected(monday)
 
         assertEquals(201L to monday, repository.availabilityRequests.last())
-        assertEquals(monday, viewModel.uiState.value.selectedDate)
+        assertEquals(monday, viewModel.uiState.selectedDate)
     }
 
     @Test
@@ -72,7 +72,7 @@ class AvailabilityViewModelTest {
         viewModel.onDateSelected(today)
 
         assertEquals(1, repository.availabilityRequests.size)
-        assertEquals(today, viewModel.uiState.value.selectedDate)
+        assertEquals(today, viewModel.uiState.selectedDate)
     }
 
     @Test
@@ -80,7 +80,7 @@ class AvailabilityViewModelTest {
         val afternoon = AvailableSlot(LocalTime(13, 0), LocalTime(13, 30))
         repository.availabilityResult = Result.success(listOf(NINE, afternoon))
 
-        val state = viewModel().uiState.value
+        val state = viewModel().uiState
 
         assertEquals(listOf(NINE), state.morningSlots)
         assertEquals(listOf(afternoon), state.afternoonSlots)
@@ -90,32 +90,32 @@ class AvailabilityViewModelTest {
     fun showsLoadingWhileTheSlotsArrive() {
         repository.gate = CompletableDeferred()
         val viewModel = viewModel()
-        assertTrue(viewModel.uiState.value.isLoading)
+        assertTrue(viewModel.uiState.isLoading)
 
         repository.gate!!.complete(Unit)
 
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertFalse(viewModel.uiState.isLoading)
     }
 
     @Test
     fun aDayWithoutSlotsSaysSo() {
         repository.availabilityResult = Result.success(emptyList())
 
-        assertTrue(viewModel().uiState.value.showsNoSlots)
+        assertTrue(viewModel().uiState.showsNoSlots)
     }
 
     @Test
     fun aLoadingErrorIsShownAndCanBeRetried() {
         repository.availabilityResult = Result.failure(AppointmentException("El sistema de turnos no responde."))
         val viewModel = viewModel()
-        assertEquals("El sistema de turnos no responde.", viewModel.uiState.value.errorMessage)
-        assertFalse(viewModel.uiState.value.showsNoSlots)
+        assertEquals("El sistema de turnos no responde.", viewModel.uiState.errorMessage)
+        assertFalse(viewModel.uiState.showsNoSlots)
 
         repository.availabilityResult = Result.success(listOf(NINE))
         viewModel.retry()
 
-        assertNull(viewModel.uiState.value.errorMessage)
-        assertEquals(listOf(NINE), viewModel.uiState.value.slots)
+        assertNull(viewModel.uiState.errorMessage)
+        assertEquals(listOf(NINE), viewModel.uiState.slots)
     }
 
     @Test
@@ -131,7 +131,7 @@ class AvailabilityViewModelTest {
         assertEquals(monday, sent.date)
         assertEquals(NINE.startTime, sent.startTime)
         assertNull(sent.patientFirstName)
-        val state = viewModel.uiState.value
+        val state = viewModel.uiState
         assertNull(state.confirmation)
         assertEquals(ReservationStatus.WAITING_FOR_PHONE, state.reservation?.status)
     }
@@ -144,11 +144,11 @@ class AvailabilityViewModelTest {
         viewModel.onSlotSelected(NINE)
         viewModel.confirmReservation()
 
-        val confirmation = assertNotNull(viewModel.uiState.value.confirmation)
+        val confirmation = assertNotNull(viewModel.uiState.confirmation)
         assertEquals("Ese turno ya no está libre. Elegí otro.", confirmation.errorMessage)
         assertFalse(confirmation.isReserving)
         assertFalse(confirmation.askPatientName)
-        assertNull(viewModel.uiState.value.reservation)
+        assertNull(viewModel.uiState.reservation)
     }
 
     @Test
@@ -160,7 +160,7 @@ class AvailabilityViewModelTest {
 
         viewModel.onConfirmationDismissed()
 
-        assertNull(viewModel.uiState.value.confirmation)
+        assertNull(viewModel.uiState.confirmation)
         assertEquals(2, repository.availabilityRequests.size)
     }
 
@@ -181,7 +181,7 @@ class AvailabilityViewModelTest {
         viewModel.onSlotSelected(NINE)
         viewModel.confirmReservation()
 
-        val asking = assertNotNull(viewModel.uiState.value.confirmation)
+        val asking = assertNotNull(viewModel.uiState.confirmation)
         assertTrue(asking.askPatientName)
         assertFalse(asking.canConfirm, "sin nombres no se puede confirmar")
 
@@ -192,7 +192,7 @@ class AvailabilityViewModelTest {
         val retried = repository.reservations.last()
         assertEquals("Ana", retried.patientFirstName)
         assertEquals("Torres", retried.patientLastName)
-        assertNotNull(viewModel.uiState.value.reservation)
+        assertNotNull(viewModel.uiState.reservation)
     }
 
     @Test
@@ -206,7 +206,7 @@ class AvailabilityViewModelTest {
         viewModel.onPatientLastNameChange("Torres")
         viewModel.confirmReservation()
 
-        assertFalse(viewModel.uiState.value.confirmation!!.canConfirm)
+        assertFalse(viewModel.uiState.confirmation!!.canConfirm)
         assertEquals(1, repository.reservations.size)
     }
 

@@ -46,7 +46,7 @@ class MyReservationsViewModelTest {
     fun loadsTheFirstPageWithTheNameOfEachProfessionalOnce() {
         appointments.myReservationsResult = Result.success(twoReservationsOfTheSameProfessional)
 
-        val state = MyReservationsViewModel(appointments, professionals).uiState.value
+        val state = MyReservationsViewModel(appointments, professionals).uiState
 
         assertEquals(listOf(0), appointments.myReservationsRequests)
         assertEquals(listOf("proceso-2", "proceso-1"), state.reservations.map { it.id })
@@ -59,7 +59,7 @@ class MyReservationsViewModelTest {
         appointments.myReservationsResult = Result.success(twoReservationsOfTheSameProfessional)
         professionals.professionalResult = { Result.failure(CatalogException("caído")) }
 
-        val state = MyReservationsViewModel(appointments, professionals).uiState.value
+        val state = MyReservationsViewModel(appointments, professionals).uiState
 
         assertEquals("Profesional 218", state.professionalName(218))
         assertTrue(state.errorMessage == null)
@@ -81,7 +81,7 @@ class MyReservationsViewModelTest {
 
     @Test
     fun withoutReservationsItSaysSo() {
-        val state = MyReservationsViewModel(appointments, professionals).uiState.value
+        val state = MyReservationsViewModel(appointments, professionals).uiState
 
         assertTrue(state.showsNoReservations)
     }
@@ -90,7 +90,7 @@ class MyReservationsViewModelTest {
     fun anErrorIsShown() {
         appointments.myReservationsResult = Result.failure(AppointmentException("El sistema de turnos no responde."))
 
-        val state = MyReservationsViewModel(appointments, professionals).uiState.value
+        val state = MyReservationsViewModel(appointments, professionals).uiState
 
         assertEquals("El sistema de turnos no responde.", state.errorMessage)
         assertFalse(state.showsNoReservations)

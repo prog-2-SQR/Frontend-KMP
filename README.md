@@ -76,7 +76,7 @@ El JWT que devuelve Turnos al iniciar sesión sirve también para el catálogo: 
 | Módulo | Contenido |
 |---|---|
 | [`shared/`](shared/src) | Código compartido. **[`commonMain`](shared/src/commonMain/kotlin)** tiene toda la app (UI, ViewModels, datos); `androidMain` tiene lo específico de Android (`expect`/`actual`). |
-| [`androidApp/`](androidApp/src/main) | La aplicación Android: `MainActivity`, manifiesto e íconos. Solo muestra `App()` de `shared`. |
+| [`androidApp/`](androidApp/src/main) | La aplicación Android: `MainActivity`, manifiesto e íconos. Solo muestra `App().Content()` de `shared`. |
 
 Paquetes de `commonMain` (`ar.edu.um.prog2.quiroga.turnosapp`):
 
@@ -86,7 +86,7 @@ ui/screens/        pantallas, como clases con Content(): solo dibujan el estado 
 ui/components/     piezas reutilizables (campo de formulario, botón, filtro desplegable, barra inferior)
 ui/navigation/     destinos de la navegación (Navigation Compose); Buscar y Mis reservas son grafos con su lista y su detalle
 ui/format/         textos de fechas y horas en castellano, y conversión de fechas para el calendario
-viewmodel/         un ViewModel por pantalla, con su estado en un StateFlow
+viewmodel/         un ViewModel por pantalla, con su estado en estado de Compose (mutableStateOf)
 data/remote/       llamadas HTTP con Ktor y sus DTO
 data/repository/   interfaces que usan los ViewModels y sus implementaciones con Ktor
 data/local/        la sesión guardada en el teléfono ("Recordarme"), con multiplatform-settings

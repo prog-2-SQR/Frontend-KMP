@@ -24,12 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.Reservation
 import ar.edu.um.prog2.quiroga.turnosapp.ui.components.ReservationStatusText
 import ar.edu.um.prog2.quiroga.turnosapp.ui.format.label
@@ -46,7 +44,7 @@ class MyReservationsScreen {
         onReservationSelected: (Reservation, String) -> Unit,
         modifier: Modifier = Modifier,
     ) {
-        val state by viewModel.uiState.collectAsStateWithLifecycle()
+        val state = viewModel.uiState
         // Al volver a la pestaña (por ejemplo, después de reservar) se recarga: los estados pueden haber cambiado.
         LaunchedEffect(viewModel) { viewModel.refresh() }
 

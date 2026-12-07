@@ -1,5 +1,8 @@
 package ar.edu.um.prog2.quiroga.turnosapp.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ar.edu.um.prog2.quiroga.turnosapp.data.repository.AppointmentRepository
@@ -7,10 +10,6 @@ import ar.edu.um.prog2.quiroga.turnosapp.data.repository.ProfessionalRepository
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.Reservation
 import ar.edu.um.prog2.quiroga.turnosapp.domain.model.ReservationPage
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Todo lo que muestra la pestaña Mis reservas. La pantalla solo lo dibuja. */
@@ -34,8 +33,8 @@ class MyReservationsViewModel(
     private val professionalRepository: ProfessionalRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MyReservationsUiState())
-    val uiState: StateFlow<MyReservationsUiState> = _uiState.asStateFlow()
+    var uiState by mutableStateOf(MyReservationsUiState())
+        private set
 
     private var loadJob: Job? = null
 
@@ -47,34 +46,34 @@ class MyReservationsViewModel(
     fun refresh() = load(page = 0)
 
     fun nextPage() {
-        val result = _uiState.value.result
+        val result = uiState.result
         if (result.hasNext) load(result.page + 1)
     }
 
     fun previousPage() {
-        val result = _uiState.value.result
+        val result = uiState.result
         if (result.hasPrevious) load(result.page - 1)
     }
 
     private fun load(page: Int) {
         loadJob?.cancel()
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        uiState = uiState.copy(isLoading = true, errorMessage = null)
         loadJob = viewModelScope.launch {
             appointmentRepository.myReservations(page)
                 .onSuccess { result ->
-                    _uiState.update { it.copy(isLoading = false, hasLoaded = true, result = result) }
+                    uiState = uiState.copy(isLoading = false, hasLoaded = true, result = result)
                     loadMissingNames(result)
                 }
-                .onFailure { error -> _uiState.update { it.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) } }
+                .onFailure { error -> uiState = uiState.copy(isLoading = false, errorMessage = ErrorMessages.of(error)) }
         }
     }
 
     // Un pedido por profesional que todavía no se conoce. Si el catálogo no responde, se muestra el número.
     private suspend fun loadMissingNames(result: ReservationPage) {
-        val missing = result.reservations.map(Reservation::professionalId).distinct() - _uiState.value.professionalNames.keys
+        val missing = result.reservations.map(Reservation::professionalId).distinct() - uiState.professionalNames.keys
         missing.forEach { id ->
             professionalRepository.professional(id).onSuccess { professional ->
-                _uiState.update { it.copy(professionalNames = it.professionalNames + (id to professional.fullName)) }
+                uiState = uiState.copy(professionalNames = uiState.professionalNames + (id to professional.fullName))
             }
         }
     }
